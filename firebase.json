@@ -1,0 +1,40 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-hadolint.log",
+        "firebase-key-dump.txt"
+      ]
+    }
+  ],
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "skyhost-app",
+          "appId": "1:467939889549:android:4417a6649269f341502dc4",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "skyhost-app",
+          "configurations": {
+            "android": "1:467939889549:android:4417a6649269f341502dc4",
+            "ios": "1:467939889549:ios:caf6d6c2d9f6708a502dc4",
+            "web": "1:467939889549:web:8f96f78f4112607e502dc4"
+          }
+        }
+      }
+    }
+  }
+}
