@@ -151,6 +151,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             if (properties.isEmpty) return const Text('No Property');
             return DropdownButtonHideUnderline(
               child: DropdownButton<Property>(
+                isExpanded: true,
                 value: selectedProperty,
                 items: properties.map((p) {
                   return DropdownMenuItem(
