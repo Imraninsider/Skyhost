@@ -28,20 +28,18 @@ import 'features/shared/widgets/banner_ad_widget.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
   await MobileAds.instance.initialize();
-  
+
   final sharedPrefs = await SharedPreferences.getInstance();
 
-  runApp(ProviderScope(
-    overrides: [
-      sharedPreferencesProvider.overrideWithValue(sharedPrefs),
-    ],
-    child: const HomestayManagerApp(),
-  ));
+  runApp(
+    ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(sharedPrefs)],
+      child: const HomestayManagerApp(),
+    ),
+  );
 }
 
 class HomestayManagerApp extends ConsumerWidget {
@@ -57,7 +55,9 @@ class HomestayManagerApp extends ConsumerWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorSchemeSeed: Colors.blue,
-        scaffoldBackgroundColor: const Color(0xFFF5F7FA), // Light blue-grey background
+        scaffoldBackgroundColor: const Color(
+          0xFFF5F7FA,
+        ), // Light blue-grey background
         appBarTheme: const AppBarTheme(
           centerTitle: true,
           backgroundColor: Colors.white,
@@ -74,7 +74,8 @@ class HomestayManagerApp extends ConsumerWidget {
       ),
       home: authState.when<Widget>(
         data: (user) => user == null ? const LoginScreen() : const HomeScreen(),
-        loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+        loading: () =>
+            const Scaffold(body: Center(child: CircularProgressIndicator())),
         error: (e, _) => Scaffold(body: Center(child: Text(e.toString()))),
       ),
     );
@@ -107,16 +108,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // Date range for the calendar month
     final startOfMonth = DateTime(_focusedDay.year, _focusedDay.month, 1);
     final endOfMonth = DateTime(_focusedDay.year, _focusedDay.month + 1, 0);
-    
+
     // Buffer for calendar (visible days of prev/next month)
     final queryStart = startOfMonth.subtract(const Duration(days: 7));
     final queryEnd = endOfMonth.add(const Duration(days: 7));
 
-    final bookingsAsync = ref.watch(bookingsRangeProvider((start: queryStart, end: queryEnd)));
-    final roomsAsync = selectedProperty != null 
+    final bookingsAsync = ref.watch(
+      bookingsRangeProvider((start: queryStart, end: queryEnd)),
+    );
+    final roomsAsync = selectedProperty != null
         ? ref.watch(roomsProvider(selectedProperty.id))
         : const AsyncValue<List<Room>>.data([]);
-        
+
     final selectedCountry = ref.watch(selectedCountryProvider);
     final isPremium = ref.watch(isPremiumProvider);
     final accountAsync = ref.watch(currentAccountProvider);
@@ -153,14 +156,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   return DropdownMenuItem(
                     value: p,
                     child: Text(
-                      p.name, 
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      p.name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   );
                 }).toList(),
                 onChanged: (p) {
-                  if (p != null) ref.read(selectedPropertyProvider.notifier).setProperty(p);
+                  if (p != null)
+                    ref.read(selectedPropertyProvider.notifier).setProperty(p);
                 },
               ),
             );
@@ -172,7 +179,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           IconButton(
             icon: const Icon(Icons.history),
             tooltip: 'Booking History',
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BookingHistoryScreen())),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const BookingHistoryScreen()),
+            ),
           ),
           accountAsync.when(
             data: (account) {
@@ -187,16 +197,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Status: Premium', style: TextStyle(color: Colors.amber.shade700, fontWeight: FontWeight.bold)),
+                            Text(
+                              'Status: Premium',
+                              style: TextStyle(
+                                color: Colors.amber.shade700,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                             const SizedBox(height: 8),
                             if (account.premiumExpiryDate != null)
-                              Text('Expires on: ${DateFormat('MMM d, yyyy').format(account.premiumExpiryDate!)}'),
+                              Text(
+                                'Expires on: ${DateFormat('MMM d, yyyy').format(account.premiumExpiryDate!)}',
+                              ),
                             const SizedBox(height: 16),
                             const Text('Thank you for being a premium member!'),
                           ],
                         ),
                         actions: [
-                          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+                          TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text('Close'),
+                          ),
                         ],
                       ),
                     );
@@ -215,30 +236,58 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               onSelected: (value) {
                 switch (value) {
                   case 'add_property':
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const AddPropertyScreen()));
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const AddPropertyScreen(),
+                      ),
+                    );
                     break;
                   case 'booking_history':
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const BookingHistoryScreen()));
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const BookingHistoryScreen(),
+                      ),
+                    );
                     break;
                   case 'edit_property':
                     if (selectedProperty != null) {
-                      final rooms = ref.read(roomsProvider(selectedProperty.id)).value;
-                      Navigator.push(context, MaterialPageRoute(builder: (_) => AddPropertyScreen(
-                        existingProperty: selectedProperty,
-                        existingRooms: rooms,
-                      )));
+                      final rooms = ref
+                          .read(roomsProvider(selectedProperty.id))
+                          .value;
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => AddPropertyScreen(
+                            existingProperty: selectedProperty,
+                            existingRooms: rooms,
+                          ),
+                        ),
+                      );
                     }
                     break;
                   case 'members':
                     if (accountId != null) {
-                      Navigator.push(context, MaterialPageRoute(builder: (_) => MembersScreen(accountId: accountId)));
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => MembersScreen(accountId: accountId),
+                        ),
+                      );
                     }
                     break;
                   case 'user_info':
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const UserInfoScreen()));
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const UserInfoScreen()),
+                    );
                     break;
                   case 'support':
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const SupportScreen()));
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const SupportScreen()),
+                    );
                     break;
                   case 'logout':
                     ref.read(authRepositoryProvider).logout();
@@ -246,14 +295,56 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 }
               },
               itemBuilder: (context) => [
-                const PopupMenuItem(value: 'add_property', child: ListTile(leading: Icon(Icons.add_business), title: Text('New Property'))),
-                const PopupMenuItem(value: 'edit_property', child: ListTile(leading: Icon(Icons.edit_note), title: Text('Edit Current Property'))),
-                const PopupMenuItem(value: 'booking_history', child: ListTile(leading: Icon(Icons.history), title: Text('Booking History'))),
-                const PopupMenuItem(value: 'members', child: ListTile(leading: Icon(Icons.people), title: Text('Manage Members'))),
+                const PopupMenuItem(
+                  value: 'add_property',
+                  child: ListTile(
+                    leading: Icon(Icons.add_business),
+                    title: Text('New Property'),
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'edit_property',
+                  child: ListTile(
+                    leading: Icon(Icons.edit_note),
+                    title: Text('Edit Current Property'),
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'booking_history',
+                  child: ListTile(
+                    leading: Icon(Icons.history),
+                    title: Text('Booking History'),
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'members',
+                  child: ListTile(
+                    leading: Icon(Icons.people),
+                    title: Text('Manage Members'),
+                  ),
+                ),
                 const PopupMenuDivider(),
-                const PopupMenuItem(value: 'user_info', child: ListTile(leading: Icon(Icons.person), title: Text('User Info'))),
-                const PopupMenuItem(value: 'support', child: ListTile(leading: Icon(Icons.support_agent), title: Text('Support'))),
-                const PopupMenuItem(value: 'logout', child: ListTile(leading: Icon(Icons.logout), title: Text('Logout'))),
+                const PopupMenuItem(
+                  value: 'user_info',
+                  child: ListTile(
+                    leading: Icon(Icons.person),
+                    title: Text('User Info'),
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'support',
+                  child: ListTile(
+                    leading: Icon(Icons.support_agent),
+                    title: Text('Support'),
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'logout',
+                  child: ListTile(
+                    leading: Icon(Icons.logout),
+                    title: Text('Logout'),
+                  ),
+                ),
               ],
             ),
             loading: () => const SizedBox.shrink(),
@@ -263,19 +354,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       body: Column(
         children: [
-          if (!isPremium) 
+          if (!isPremium)
             configAsync.when(
               data: (config) => GestureDetector(
                 onTap: () {
-                  Navigator.push(context, MaterialPageRoute(builder: (_) => const PremiumPurchaseScreen()));
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const PremiumPurchaseScreen(),
+                    ),
+                  );
                 },
                 child: Container(
                   width: double.infinity,
                   margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    image: config.premiumBannerUrl.isNotEmpty 
+                    image: config.premiumBannerUrl.isNotEmpty
                         ? DecorationImage(
                             image: NetworkImage(config.premiumBannerUrl),
                             fit: BoxFit.cover,
@@ -332,26 +431,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: bookingsAsync.when(
               data: (bookings) {
                 // Filter by selected property if one is active
-                final filteredBookings = selectedProperty == null 
-                    ? bookings 
-                    : bookings.where((b) => b.propertyId == selectedProperty.id).toList();
+                final filteredBookings = selectedProperty == null
+                    ? bookings
+                    : bookings
+                          .where((b) => b.propertyId == selectedProperty.id)
+                          .toList();
 
                 final bookingsOnSelectedDay = filteredBookings.where((b) {
                   if (_selectedDay == null) return false;
-                  return isSameDay(b.checkInDate, _selectedDay) || 
-                         isSameDay(b.checkOutDate, _selectedDay) ||
-                         (_selectedDay!.isAfter(b.checkInDate) && _selectedDay!.isBefore(b.checkOutDate));
+                  return isSameDay(b.checkInDate, _selectedDay) ||
+                      isSameDay(b.checkOutDate, _selectedDay) ||
+                      (_selectedDay!.isAfter(b.checkInDate) &&
+                          _selectedDay!.isBefore(b.checkOutDate));
                 }).toList();
 
                 // Sort upcoming by checkInDate
-                final upcomingBookings = filteredBookings
-                    .where((b) => b.checkOutDate.isAfter(DateTime.now()))
-                    .toList()
-                  ..sort((a, b) => a.checkInDate.compareTo(b.checkInDate));
+                final upcomingBookings =
+                    filteredBookings
+                        .where((b) => b.checkOutDate.isAfter(DateTime.now()))
+                        .toList()
+                      ..sort((a, b) => a.checkInDate.compareTo(b.checkInDate));
 
-                final roomNames = roomsAsync.value?.fold<Map<String, String>>(
-                  {}, (map, room) => map..[room.id] = room.name
-                ) ?? {};
+                final roomNames =
+                    roomsAsync.value?.fold<Map<String, String>>(
+                      {},
+                      (map, room) => map..[room.id] = room.name,
+                    ) ??
+                    {};
 
                 return Column(
                   children: [
@@ -368,12 +474,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             titleCentered: true,
                             headerPadding: EdgeInsets.symmetric(vertical: 4.0),
                           ),
-                          selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
+                          selectedDayPredicate: (day) =>
+                              isSameDay(_selectedDay, day),
                           onDaySelected: (selectedDay, focusedDay) {
-                            if (showCalendarOverlay) return; // Prevent selection if locked
+                            if (showCalendarOverlay)
+                              return; // Prevent selection if locked
                             setState(() {
                               if (isSameDay(_selectedDay, selectedDay)) {
-                                _selectedDay = null; // Deselect if same day tapped
+                                _selectedDay =
+                                    null; // Deselect if same day tapped
                               } else {
                                 _selectedDay = selectedDay;
                               }
@@ -384,16 +493,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             setState(() => _focusedDay = focusedDay);
                           },
                           eventLoader: (day) {
-                            return filteredBookings.where((b) => 
-                              isSameDay(b.checkInDate, day) || 
-                              isSameDay(b.checkOutDate, day) ||
-                              (day.isAfter(b.checkInDate) && day.isBefore(b.checkOutDate))
-                            ).toList();
+                            return filteredBookings
+                                .where(
+                                  (b) =>
+                                      isSameDay(b.checkInDate, day) ||
+                                      isSameDay(b.checkOutDate, day) ||
+                                      (day.isAfter(b.checkInDate) &&
+                                          day.isBefore(b.checkOutDate)),
+                                )
+                                .toList();
                           },
                           calendarStyle: CalendarStyle(
-                            markerDecoration: const BoxDecoration(color: Colors.blue, shape: BoxShape.circle),
-                            todayDecoration: BoxDecoration(color: Colors.blue.withValues(alpha: 0.3), shape: BoxShape.circle),
-                            selectedDecoration: const BoxDecoration(color: Colors.blue, shape: BoxShape.circle),
+                            markerDecoration: const BoxDecoration(
+                              color: Colors.blue,
+                              shape: BoxShape.circle,
+                            ),
+                            todayDecoration: BoxDecoration(
+                              color: Colors.blue.withValues(alpha: 0.3),
+                              shape: BoxShape.circle,
+                            ),
+                            selectedDecoration: const BoxDecoration(
+                              color: Colors.blue,
+                              shape: BoxShape.circle,
+                            ),
                           ),
                         ),
                         if (showCalendarOverlay)
@@ -404,26 +526,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(Icons.lock_outline, size: 40, color: Colors.amber),
+                                  const Icon(
+                                    Icons.lock_outline,
+                                    size: 40,
+                                    color: Colors.amber,
+                                  ),
                                   const SizedBox(height: 8),
                                   const Text(
                                     'Please upgrade to premium for extended features',
                                     textAlign: TextAlign.center,
-                                    style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.black87,
+                                    ),
                                   ),
                                   const SizedBox(height: 12),
                                   ElevatedButton(
                                     onPressed: () {
-                                Navigator.push(context, MaterialPageRoute(builder: (_) => const PremiumPurchaseScreen()));
-                              },
-                              style: ElevatedButton.styleFrom(
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              const PremiumPurchaseScreen(),
+                                        ),
+                                      );
+                                    },
+                                    style: ElevatedButton.styleFrom(
                                       backgroundColor: Colors.amber.shade700,
                                       foregroundColor: Colors.white,
-                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 8,
+                                      ),
                                       minimumSize: Size.zero,
-                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
                                     ),
-                                    child: const Text('Upgrade Now', style: TextStyle(fontSize: 12)),
+                                    child: const Text(
+                                      'Upgrade Now',
+                                      style: TextStyle(fontSize: 12),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -433,9 +575,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                     const Divider(),
                     Expanded(
-                      child: _selectedDay == null || bookingsOnSelectedDay.isEmpty
+                      child:
+                          _selectedDay == null || bookingsOnSelectedDay.isEmpty
                           ? _buildUpcomingList(upcomingBookings, roomNames)
-                          : _buildDayList(bookingsOnSelectedDay, _selectedDay!, roomNames),
+                          : _buildDayList(
+                              bookingsOnSelectedDay,
+                              _selectedDay!,
+                              roomNames,
+                            ),
                     ),
                   ],
                 );
@@ -451,7 +598,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => AddBookingScreen(initialDate: _selectedDay ?? DateTime.now()),
+              builder: (_) =>
+                  AddBookingScreen(initialDate: _selectedDay ?? DateTime.now()),
             ),
           );
         },
@@ -462,13 +610,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildUpcomingList(List<Booking> bookings, Map<String, String> roomNames) {
+  Widget _buildUpcomingList(
+    List<Booking> bookings,
+    Map<String, String> roomNames,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Padding(
           padding: EdgeInsets.all(16.0),
-          child: Text('Upcoming Bookings', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          child: Text(
+            'Upcoming Bookings',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
         ),
         Expanded(
           child: bookings.isEmpty
@@ -485,7 +639,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildDayList(List<Booking> bookings, DateTime day, Map<String, String> roomNames) {
+  Widget _buildDayList(
+    List<Booking> bookings,
+    DateTime day,
+    Map<String, String> roomNames,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -499,10 +657,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         Expanded(
           child: ListView.builder(
             itemCount: bookings.length,
-            itemBuilder: (context, index) => BookingListTile(
-              booking: bookings[index],
-              roomNames: roomNames,
-            ),
+            itemBuilder: (context, index) =>
+                BookingListTile(booking: bookings[index], roomNames: roomNames),
           ),
         ),
       ],
