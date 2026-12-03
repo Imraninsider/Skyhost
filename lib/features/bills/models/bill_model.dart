@@ -1,6 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-
-import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../bookings/models/booking_model.dart';
 
 class Bill {
@@ -11,6 +9,8 @@ class Bill {
   final String customerName;
   final String customerPhone;
   final List<RoomStay> roomStays;
+  final DateTime checkInDate;
+  final DateTime checkOutDate;
   final int nights;
   final double totalAmount;
   final double advanceAmount;
@@ -26,6 +26,8 @@ class Bill {
     required this.customerName,
     required this.customerPhone,
     required this.roomStays,
+    required this.checkInDate,
+    required this.checkOutDate,
     required this.nights,
     required this.totalAmount,
     required this.advanceAmount,
@@ -45,7 +47,14 @@ class Bill {
       billNumber: data['billNumber'] ?? 0,
       customerName: data['customerName'] ?? '',
       customerPhone: data['customerPhone'] ?? '',
-      roomStays: staysData.map((s) => RoomStay.fromMap(s as Map<String, dynamic>)).toList(),
+      roomStays: staysData
+          .map((s) => RoomStay.fromMap(s as Map<String, dynamic>))
+          .toList(),
+
+      checkInDate:
+          (data['checkInDate'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      checkOutDate:
+          (data['checkOutDate'] as Timestamp?)?.toDate() ?? DateTime.now(),
       nights: data['nights'] ?? 1,
       totalAmount: (data['totalAmount'] ?? 0.0).toDouble(),
       advanceAmount: (data['advanceAmount'] ?? 0.0).toDouble(),
@@ -63,6 +72,8 @@ class Bill {
       'customerName': customerName,
       'customerPhone': customerPhone,
       'roomStays': roomStays.map((s) => s.toMap()).toList(),
+      'checkInDate': Timestamp.fromDate(checkInDate),
+      'checkOutDate': Timestamp.fromDate(checkOutDate),
       'nights': nights,
       'totalAmount': totalAmount,
       'advanceAmount': advanceAmount,

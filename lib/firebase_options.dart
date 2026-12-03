@@ -65,11 +65,11 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBN-G2q6b0JDYFBoNajMeo4L1Qpdv1g61M',
-    appId: '1:467939889549:ios:caf6d6c2d9f6708a502dc4',
-    messagingSenderId: '467939889549',
-    projectId: 'skyhost-app',
-    storageBucket: 'skyhost-app.firebasestorage.app',
-    iosBundleId: 'com.skyhost.app',
+    apiKey: 'AIzaSyD-7UIjj5G_dRSahf1ucv-AOMbfsjFrnM4',
+    appId: '1:727985521178:ios:a46152f0d8bc660f7307a3',
+    messagingSenderId: '727985521178',
+    projectId: 'homestay-manager-53f3d',
+    storageBucket: 'homestay-manager-53f3d.firebasestorage.app',
+    iosBundleId: 'com.example.homestayManager',
   );
 }
