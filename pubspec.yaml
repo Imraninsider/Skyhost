@@ -54,7 +54,7 @@ dependencies:
   shared_preferences: ^2.5.5
   country_picker: ^2.0.28
   razorpay_flutter: ^1.4.6
-
+  whatsapp_share_plus: ^2.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

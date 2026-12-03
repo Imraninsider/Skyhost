@@ -12,6 +12,8 @@ class BillRepository {
     required String customerName,
     required String customerPhone,
     required List<RoomStay> roomStays,
+    required DateTime checkInDate,
+    required DateTime checkOutDate,
     required int nights,
     required double totalAmount,
     required double advanceAmount,
@@ -19,15 +21,21 @@ class BillRepository {
   }) async {
     return await _firestore.runTransaction((transaction) async {
       // 1. Get and increment bill counter for the account
-      final counterRef = _firestore.collection('accounts').doc(accountId).collection('metadata').doc('counters');
+      final counterRef = _firestore
+          .collection('accounts')
+          .doc(accountId)
+          .collection('metadata')
+          .doc('counters');
       final counterDoc = await transaction.get(counterRef);
-      
+
       int nextBillNumber = 1;
       if (counterDoc.exists) {
         nextBillNumber = (counterDoc.data()?['billNumber'] ?? 0) + 1;
       }
-      
-      transaction.set(counterRef, {'billNumber': nextBillNumber}, SetOptions(merge: true));
+
+      transaction.set(counterRef, {
+        'billNumber': nextBillNumber,
+      }, SetOptions(merge: true));
 
       // 2. Create Bill document
       final billRef = _firestore.collection('bills').doc();
@@ -39,6 +47,8 @@ class BillRepository {
         customerName: customerName,
         customerPhone: customerPhone,
         roomStays: roomStays,
+        checkInDate: checkInDate,
+        checkOutDate: checkOutDate,
         nights: nights,
         totalAmount: totalAmount,
         advanceAmount: advanceAmount,
